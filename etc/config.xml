@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <mconnect_media_webshell_guard>
+            <general>
+                <enabled>1</enabled>
+            </general>
+            <scan>
+                <enabled>1</enabled>
+                <directories>pub/media
+pub/static
+var/import
+var/import_history
+var/importexport
+var/import_export</directories>
+                <exclude/>
+                <time_budget>50</time_budget>
+                <max_image_mb>10</max_image_mb>
+            </scan>
+            <alert>
+                <enabled>1</enabled>
+                <recipients/>
+                <sender>general</sender>
+            </alert>
+            <quarantine>
+                <enabled>0</enabled>
+            </quarantine>
+            <log>
+                <retention_days>90</retention_days>
+            </log>
+        </mconnect_media_webshell_guard>
+    </default>
+</config>

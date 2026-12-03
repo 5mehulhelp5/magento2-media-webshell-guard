@@ -1,0 +1,98 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <tab id="mconnect" translate="label" sortOrder="900">
+            <label>M-Connect Media</label>
+        </tab>
+        <section id="mconnect_media_webshell_guard" translate="label" type="text" sortOrder="100" showInDefault="1" showInWebsite="0" showInStore="0">
+            <class>separator-top</class>
+            <label>Media Webshell Guard</label>
+            <tab>mconnect</tab>
+            <resource>Mconnect_MediaWebshellGuard::config</resource>
+            <group id="general" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>General</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>When set to No, the cron jobs do nothing, no email is sent and the admin page only shows existing findings.</comment>
+                </field>
+            </group>
+            <group id="scan" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>File Scan</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Cron job every 15 minutes. Read only: it never changes or deletes files.</comment>
+                </field>
+                <field id="directories" translate="label comment" type="textarea" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Folders to Scan</label>
+                    <comment>One folder per line, relative to the Magento root. Folders that do not exist are skipped.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="exclude" translate="label comment" type="textarea" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Skip These Paths</label>
+                    <comment>Optional. One path per line, relative to the Magento root, for example pub/media/catalog/product/cache. Everything below a listed path is skipped.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="time_budget" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Time Budget per Cron Run (Seconds)</label>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-5-600</validate>
+                    <comment>The scan stops after this many seconds and continues where it stopped on the next run.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="max_image_mb" translate="label comment" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Read Image Files Up To (MB)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <comment>Image files are searched for PHP code up to this size. Larger images are searched in the first part only.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+            <group id="alert" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Email Alert</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>One email per scan run that found new suspicious files.</comment>
+                </field>
+                <field id="recipients" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Send Alerts To</label>
+                    <comment>Comma separated email addresses. Empty means the General Contact email.</comment>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+                <field id="sender" translate="label" type="select" sortOrder="30" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Email Sender</label>
+                    <source_model>Magento\Config\Model\Config\Source\Email\Identity</source_model>
+                    <depends>
+                        <field id="enabled">1</field>
+                    </depends>
+                </field>
+            </group>
+            <group id="quarantine" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>Quarantine</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Enabled</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Shows a Quarantine button on each finding. Quarantine renames the file to a name the web server will not run and removes all permissions (chmod 000). It never deletes a file. Nothing is quarantined automatically.</comment>
+                </field>
+            </group>
+            <group id="log" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="0" showInStore="0">
+                <label>History</label>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="0" showInStore="0">
+                    <label>Keep History For (Days)</label>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                    <comment>A daily cron job deletes scan runs and reviewed or removed findings older than this. Open and quarantined findings are kept.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

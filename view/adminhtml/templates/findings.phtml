@@ -1,0 +1,198 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+/** @var \Mconnect\MediaWebshellGuard\ViewModel\Findings $viewModel */
+$viewModel = $block->getData('view_model');
+$filter = $viewModel->getStatusFilter();
+$page = $viewModel->getCurrentPage();
+$lastPage = $viewModel->getLastPage();
+$total = $viewModel->getTotal();
+$rows = $viewModel->getRows();
+$lastScan = $viewModel->getLastScan();
+$selfTest = $viewModel->getLastSelfTest();
+$canAct = $viewModel->canRunActions();
+$canQuarantine = $viewModel->canQuarantine();
+$formKey = $block->getFormKey();
+?>
+<?php if (!$viewModel->isModuleEnabled()): ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('Media Webshell Guard is disabled. Nothing is scanned and no email is sent.')) ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getConfigUrl()) ?>"><?= $escaper->escapeHtml(__('Open settings')) ?></a></div>
+    </div>
+<?php elseif (!$viewModel->isScanEnabled()): ?>
+    <div class="message message-notice">
+        <div><?= $escaper->escapeHtml(__('The cron scan is switched off. Use the button below or bin/magento mconnect:webshell:scan.')) ?></div>
+    </div>
+<?php endif; ?>
+
+<div class="admin__data-grid-header mcwg-summary">
+    <p>
+        <strong><?= $escaper->escapeHtml(__('Last scan:')) ?></strong>
+        <?php if ($lastScan): ?>
+            <?= $escaper->escapeHtml(__(
+                '%1 (%2): %3 files seen, %4 opened, %5 new findings. %6',
+                $viewModel->formatDate((string)$lastScan['started_at']),
+                (string)$lastScan['run_type'],
+                (string)$lastScan['files_seen'],
+                (string)$lastScan['files_checked'],
+                (string)$lastScan['findings_new'],
+                (string)$lastScan['message']
+            )) ?>
+        <?php else: ?>
+            <?= $escaper->escapeHtml(__('No scan has run yet. The first cron run starts within 15 minutes.')) ?>
+        <?php endif; ?>
+    </p>
+    <?php if ($canAct): ?>
+        <form method="post" action="<?= $escaper->escapeUrl($viewModel->getActionUrl('scan')) ?>"
+              style="display:inline-block;margin:0 10px 10px 0">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>"/>
+            <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Run scan batch now')) ?></span></button>
+        </form>
+        <form method="post" action="<?= $escaper->escapeUrl($viewModel->getActionUrl('selftest')) ?>"
+              class="mcwg-confirm" style="display:inline-block;margin:0 10px 10px 0"
+              data-confirm="<?= $escaper->escapeHtmlAttr(__('The self-test writes three small probe files into pub/media, requests them through your media URL and deletes them. Continue?')) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>"/>
+            <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Run web server self-test')) ?></span></button>
+        </form>
+    <?php endif; ?>
+</div>
+
+<?php if ($selfTest): ?>
+    <div class="admin__data-grid-wrap">
+        <p><strong><?= $escaper->escapeHtml(__('Last web server self-test: %1', $selfTest['time'])) ?></strong></p>
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Verdict')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Probe')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('HTTP status')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('What happened')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($selfTest['probes'] as $probe): ?>
+                <?php $verdict = (string)($probe['verdict'] ?? 'unknown'); ?>
+                <tr>
+                    <td>
+                        <?php if ($verdict === 'fail'): ?>
+                            <span class="grid-severity-critical"><span><?= $escaper->escapeHtml(__('FAIL')) ?></span></span>
+                        <?php elseif ($verdict === 'warn'): ?>
+                            <span class="grid-severity-major"><span><?= $escaper->escapeHtml(__('WARN')) ?></span></span>
+                        <?php elseif ($verdict === 'pass'): ?>
+                            <span class="grid-severity-notice"><span><?= $escaper->escapeHtml(__('PASS')) ?></span></span>
+                        <?php else: ?>
+                            <span class="grid-severity-minor"><span><?= $escaper->escapeHtml(__('UNKNOWN')) ?></span></span>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= $escaper->escapeHtml((string)($probe['label'] ?? '')) ?></td>
+                    <td><?= $escaper->escapeHtml((string)($probe['http_status'] ?? '')) ?></td>
+                    <td><?= $escaper->escapeHtml((string)($probe['note'] ?? '')) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+<?php endif; ?>
+
+<div class="admin__data-grid-header">
+    <p>
+        <strong><?= $escaper->escapeHtml(__('Show:')) ?></strong>
+        <?php foreach ($viewModel->getStatusFilters() as $value => $label): ?>
+            <?php if ($filter === $value): ?>
+                <strong><?= $escaper->escapeHtml($label) ?></strong>
+            <?php else: ?>
+                <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1, $value)) ?>"><?= $escaper->escapeHtml($label) ?></a>
+            <?php endif; ?>
+            &nbsp;
+        <?php endforeach; ?>
+        &nbsp;|&nbsp; <?= $escaper->escapeHtml(__('%1 records', $total)) ?>
+    </p>
+</div>
+<div class="admin__data-grid-wrap">
+    <table class="data-grid">
+        <thead>
+        <tr>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('First seen')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Last seen')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Severity')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Reason')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Path')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Detail')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Size')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('SHA-256')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Status')) ?></th>
+            <th class="data-grid-th"><?= $escaper->escapeHtml(__('Actions')) ?></th>
+        </tr>
+        </thead>
+        <tbody>
+        <?php if (!$total): ?>
+            <tr class="data-grid-tr-no-data">
+                <td class="empty-text" colspan="10"><?= $escaper->escapeHtml(__('No findings with this status.')) ?></td>
+            </tr>
+        <?php else: ?>
+            <?php foreach ($rows as $row): ?>
+                <?php
+                $id = (int)$row->getData('finding_id');
+                $status = (int)$row->getData('status');
+                $severity = (int)$row->getData('severity');
+                ?>
+                <tr>
+                    <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row->getData('first_seen'))) ?></td>
+                    <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row->getData('last_seen'))) ?></td>
+                    <td>
+                        <span class="<?= $severity === 2 ? 'grid-severity-critical' : 'grid-severity-major' ?>"><span><?= $escaper->escapeHtml($viewModel->getSeverityLabel($severity)) ?></span></span>
+                    </td>
+                    <td><?= $escaper->escapeHtml($viewModel->getReasonLabel((string)$row->getData('reason'))) ?></td>
+                    <td>
+                        <?= $escaper->escapeHtml((string)$row->getData('path')) ?>
+                        <?php if ($row->getData('quarantine_path')): ?>
+                            <br/><em><?= $escaper->escapeHtml(__('Moved to: %1', (string)$row->getData('quarantine_path'))) ?></em>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= $escaper->escapeHtml((string)$row->getData('detail')) ?></td>
+                    <td><?= $escaper->escapeHtml($viewModel->formatBytes((int)$row->getData('file_size'))) ?></td>
+                    <td title="<?= $escaper->escapeHtmlAttr((string)$row->getData('sha256')) ?>"><?= $escaper->escapeHtml(substr((string)$row->getData('sha256'), 0, 12)) ?></td>
+                    <td><?= $escaper->escapeHtml($viewModel->getStatusLabel($status)) ?></td>
+                    <td>
+                        <?php if ($canAct && $status === 0): ?>
+                            <form method="post" action="<?= $escaper->escapeUrl($viewModel->getActionUrl('review')) ?>">
+                                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>"/>
+                                <input type="hidden" name="id" value="<?= (int)$id ?>"/>
+                                <button type="submit" class="action-default"><span><?= $escaper->escapeHtml(__('Mark reviewed')) ?></span></button>
+                            </form>
+                        <?php endif; ?>
+                        <?php if ($canQuarantine && ($status === 0 || $status === 1)): ?>
+                            <form method="post" action="<?= $escaper->escapeUrl($viewModel->getActionUrl('quarantine')) ?>"
+                                  class="mcwg-confirm"
+                                  data-confirm="<?= $escaper->escapeHtmlAttr(__('Quarantine %1? The file is renamed so the web server will not run it and its permissions are set to 000. It is not deleted.', (string)$row->getData('path'))) ?>">
+                                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>"/>
+                                <input type="hidden" name="id" value="<?= (int)$id ?>"/>
+                                <button type="submit" class="action-default"><span><?= $escaper->escapeHtml(__('Quarantine')) ?></span></button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        </tbody>
+    </table>
+</div>
+<?php if ($lastPage > 1): ?>
+    <div class="admin__data-grid-pager-wrap">
+        <?php if ($page > 1): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1)) ?>"><?= $escaper->escapeHtml(__('First')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page - 1)) ?>"><?= $escaper->escapeHtml(__('Previous')) ?></a>
+        <?php endif; ?>
+        &nbsp;<?= $escaper->escapeHtml(__('Page %1 of %2', $page, $lastPage)) ?>&nbsp;
+        <?php if ($page < $lastPage): ?>
+            <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page + 1)) ?>"><?= $escaper->escapeHtml(__('Next')) ?></a>
+            &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($lastPage)) ?>"><?= $escaper->escapeHtml(__('Last')) ?></a>
+        <?php endif; ?>
+    </div>
+<?php endif; ?>
+<?= /* @noEscape */ $secureRenderer->renderEventListenerAsTag(
+    'onsubmit',
+    'return window.confirm(this.getAttribute("data-confirm"))',
+    'form.mcwg-confirm'
+) ?>

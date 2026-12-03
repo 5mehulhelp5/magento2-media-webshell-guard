@@ -1,0 +1,48 @@
+{
+    "mconnect_webshell_finding": {
+        "column": {
+            "finding_id": true,
+            "path_hash": true,
+            "path": true,
+            "reason": true,
+            "severity": true,
+            "detail": true,
+            "file_size": true,
+            "file_mtime": true,
+            "sha256": true,
+            "status": true,
+            "notified": true,
+            "quarantine_path": true,
+            "first_seen": true,
+            "last_seen": true
+        },
+        "index": {
+            "MCONNECT_WEBSHELL_FINDING_STATUS_LAST_SEEN": true,
+            "MCONNECT_WEBSHELL_FINDING_NOTIFIED": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "MCONNECT_WEBSHELL_FINDING_PATH_HASH": true
+        }
+    },
+    "mconnect_webshell_scan_run": {
+        "column": {
+            "run_id": true,
+            "run_type": true,
+            "started_at": true,
+            "finished_at": true,
+            "files_seen": true,
+            "files_checked": true,
+            "findings_new": true,
+            "pass_completed": true,
+            "message": true
+        },
+        "index": {
+            "MCONNECT_WEBSHELL_SCAN_RUN_STARTED_AT": true,
+            "MCONNECT_WEBSHELL_SCAN_RUN_RUN_TYPE_STARTED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

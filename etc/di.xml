@@ -1,0 +1,60 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="Mconnect\MediaWebshellGuard\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/media_webshell_guard.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mconnect\MediaWebshellGuard\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">media_webshell_guard</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Mconnect\MediaWebshellGuard\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Mconnect\MediaWebshellGuard\Model\Scanner">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\MediaWebshellGuard\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\MediaWebshellGuard\Model\AlertSender">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\MediaWebshellGuard\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\MediaWebshellGuard\Model\Quarantine">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\MediaWebshellGuard\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\MediaWebshellGuard\Model\SelfTest">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\MediaWebshellGuard\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\MediaWebshellGuard\Cron\Scan">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\MediaWebshellGuard\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\MediaWebshellGuard\Cron\Purge">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\MediaWebshellGuard\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\MediaWebshellGuard\Console\Command\ScanCommand">
+        <arguments>
+            <argument name="scanner" xsi:type="object">Mconnect\MediaWebshellGuard\Model\Scanner\Proxy</argument>
+            <argument name="selfTest" xsi:type="object">Mconnect\MediaWebshellGuard\Model\SelfTest\Proxy</argument>
+            <argument name="findingResource" xsi:type="object">Mconnect\MediaWebshellGuard\Model\ResourceModel\Finding\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="mconnectWebshellScanCommand" xsi:type="object">Mconnect\MediaWebshellGuard\Console\Command\ScanCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

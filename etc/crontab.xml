@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="mconnect_webshell_guard_scan" instance="Mconnect\MediaWebshellGuard\Cron\Scan" method="execute">
+            <schedule>*/15 * * * *</schedule>
+        </job>
+        <job name="mconnect_webshell_guard_purge" instance="Mconnect\MediaWebshellGuard\Cron\Purge" method="execute">
+            <schedule>40 3 * * *</schedule>
+        </job>
+    </group>
+</config>

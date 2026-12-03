@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="mconnect_webshell_finding" resource="default" engine="innodb" comment="M-Connect Media Webshell Guard Findings">
+        <column xsi:type="int" name="finding_id" unsigned="true" nullable="false" identity="true" comment="Finding ID"/>
+        <column xsi:type="char" name="path_hash" nullable="false" length="64" comment="SHA-256 of Path"/>
+        <column xsi:type="varchar" name="path" nullable="false" length="1024" default="" comment="Path Relative to Magento Root"/>
+        <column xsi:type="varchar" name="reason" nullable="false" length="32" default="" comment="Reason Code"/>
+        <column xsi:type="smallint" name="severity" unsigned="true" nullable="false" identity="false" default="1" comment="1 Medium 2 High"/>
+        <column xsi:type="varchar" name="detail" nullable="false" length="255" default="" comment="Detail"/>
+        <column xsi:type="bigint" name="file_size" unsigned="true" nullable="false" identity="false" default="0" comment="File Size in Bytes"/>
+        <column xsi:type="int" name="file_mtime" unsigned="true" nullable="false" identity="false" default="0" comment="File Change Time Unix"/>
+        <column xsi:type="char" name="sha256" nullable="false" length="64" default="" comment="SHA-256 of File"/>
+        <column xsi:type="smallint" name="status" unsigned="true" nullable="false" identity="false" default="0" comment="0 Open 1 Reviewed 2 Quarantined 3 Removed"/>
+        <column xsi:type="smallint" name="notified" unsigned="true" nullable="false" identity="false" default="0" comment="Alert Email Sent"/>
+        <column xsi:type="varchar" name="quarantine_path" nullable="true" length="1024" comment="Path After Quarantine"/>
+        <column xsi:type="timestamp" name="first_seen" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="First Seen"/>
+        <column xsi:type="timestamp" name="last_seen" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Last Seen"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="finding_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="MCONNECT_WEBSHELL_FINDING_PATH_HASH">
+            <column name="path_hash"/>
+        </constraint>
+        <index referenceId="MCONNECT_WEBSHELL_FINDING_STATUS_LAST_SEEN" indexType="btree">
+            <column name="status"/>
+            <column name="last_seen"/>
+        </index>
+        <index referenceId="MCONNECT_WEBSHELL_FINDING_NOTIFIED" indexType="btree">
+            <column name="notified"/>
+        </index>
+    </table>
+    <table name="mconnect_webshell_scan_run" resource="default" engine="innodb" comment="M-Connect Media Webshell Guard Scan Runs">
+        <column xsi:type="int" name="run_id" unsigned="true" nullable="false" identity="true" comment="Run ID"/>
+        <column xsi:type="varchar" name="run_type" nullable="false" length="16" default="" comment="cron cli admin selftest"/>
+        <column xsi:type="timestamp" name="started_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="Started At"/>
+        <column xsi:type="timestamp" name="finished_at" on_update="false" nullable="true" comment="Finished At"/>
+        <column xsi:type="int" name="files_seen" unsigned="true" nullable="false" identity="false" default="0" comment="Files Seen"/>
+        <column xsi:type="int" name="files_checked" unsigned="true" nullable="false" identity="false" default="0" comment="Files Checked"/>
+        <column xsi:type="int" name="findings_new" unsigned="true" nullable="false" identity="false" default="0" comment="New Findings"/>
+        <column xsi:type="smallint" name="pass_completed" unsigned="true" nullable="false" identity="false" default="0" comment="Full Pass Completed"/>
+        <column xsi:type="text" name="message" nullable="true" comment="Message"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="run_id"/>
+        </constraint>
+        <index referenceId="MCONNECT_WEBSHELL_SCAN_RUN_STARTED_AT" indexType="btree">
+            <column name="started_at"/>
+        </index>
+        <index referenceId="MCONNECT_WEBSHELL_SCAN_RUN_RUN_TYPE_STARTED_AT" indexType="btree">
+            <column name="run_type"/>
+            <column name="started_at"/>
+        </index>
+    </table>
+</schema>

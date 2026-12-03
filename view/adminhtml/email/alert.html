@@ -1,0 +1,25 @@
+<!--@subject {{trans "Media Webshell Guard: %total suspicious file(s) found" total=$total}} @-->
+<!--@vars {
+"var total":"Number of New Findings",
+"var rows_html|raw":"Findings Table Rows",
+"var more":"Findings Not Listed"
+} @-->
+
+<p>{{trans "The Media Webshell Guard scan found files in your Magento media, static or import folders that look like PHP webshells or that change how the web server runs PHP."}}</p>
+
+<table cellpadding="4" cellspacing="0" border="1">
+    <tr>
+        <th>{{trans "Severity"}}</th>
+        <th>{{trans "File (relative to the Magento root)"}}</th>
+        <th>{{trans "Why"}}</th>
+        <th>{{trans "Bytes"}}</th>
+        <th>{{trans "First seen"}}</th>
+    </tr>
+    {{var rows_html|raw}}
+</table>
+
+{{depend more}}
+<p>{{trans "%more more file(s) are listed in the admin." more=$more}}</p>
+{{/depend}}
+
+<p>{{trans "Open System > Tools > Media Webshell Guard to review them. Do not open these files in a browser. If you did not put them there, treat the store as compromised: copy the files somewhere safe for analysis, then remove them, apply the latest Magento security patch and check admin users and CMS blocks."}}</p>

@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Mconnect_MediaWebshellGuard::findings" title="Media Webshell Guard" translate="title" module="Mconnect_MediaWebshellGuard" sortOrder="80" parent="Magento_Backend::system_tools" action="mconnect_webshell/findings/index" resource="Mconnect_MediaWebshellGuard::findings"/>
+    </menu>
+</config>
