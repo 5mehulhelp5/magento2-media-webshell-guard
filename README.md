@@ -29,19 +29,25 @@ Adobe fixed the upload in Magento 2.4.9 and in the APSB26-73 patches. A patch st
 - **CLI:** `bin/magento mconnect:webshell:scan`.
 
 <!-- mcm-screenshots:start -->
+## Video guide
+
+[![Media Webshell Guard for Magento 2 video guide](docs/guide-poster.jpg)](docs/guide.mp4)
+
+Click the image to watch the video guide (MP4).
+
 ## Screenshots
 
-![Media Webshell Guard for Magento 2: Findings](docs/findings.png)
-*Findings*
+![Media Webshell Guard for Magento 2: Suspicious files found in media and import folders](docs/findings.png)
+*Suspicious files found in media and import folders* PHP files, PHP code hidden inside images, .user.ini and unexpected .htaccess files, each with the path, the reason and the byte where the PHP tag starts.
 
-![Media Webshell Guard for Magento 2: Self test](docs/self-test.png)
-*Self test*
+![Media Webshell Guard for Magento 2: Web server self-test](docs/self-test.png)
+*Web server self-test* The module drops harmless test files and requests them. PASS means your web server refuses or will not run PHP from pub/media, so an uploaded shell cannot execute.
 
-![Media Webshell Guard for Magento 2: Quarantined](docs/quarantined.png)
-*Quarantined*
+![Media Webshell Guard for Magento 2: A quarantined file](docs/quarantined.png)
+*A quarantined file* When you turn on Quarantine, a flagged file is renamed so the web server will not run it, and its permissions are removed. The new path is shown, and nothing is deleted.
 
 ![Media Webshell Guard for Magento 2: Settings](docs/settings.png)
-*Settings*
+*Settings* Pick the folders to scan, paths to skip, the time budget per cron run and who gets the alert email. Quarantine is off until you turn it on.
 
 ![Media Webshell Guard for Magento 2, step by step](docs/flow.gif)
 
