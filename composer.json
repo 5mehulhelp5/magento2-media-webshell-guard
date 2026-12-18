@@ -3,7 +3,7 @@
     "description": "Scans Magento 2 pub/media, pub/static and var/import folders for PHP files, risky .htaccess files and images with PHP code inside (PolyShell webshells), emails the admin and tests whether the web server would run them.",
     "type": "magento2-module",
     "license": "MIT",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "keywords": ["magento", "magento2", "security", "webshell", "malware", "polyshell"],
     "homepage": "https://www.mconnectmedia.com",
     "require": {

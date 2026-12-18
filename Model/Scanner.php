@@ -248,7 +248,14 @@ class Scanner
      */
     private function walk(string $absoluteDir, string $relativeDir): bool
     {
-        $entries = @scandir($absoluteDir, SCANDIR_SORT_NONE);
+        $entries = false;
+        if (is_readable($absoluteDir)) {
+            try {
+                $entries = scandir($absoluteDir, SCANDIR_SORT_NONE);
+            } catch (\Throwable $e) {
+                $entries = false;
+            }
+        }
         if ($entries === false) {
             $this->logger->warning('Folder not readable', ['path' => $relativeDir]);
             return true;
@@ -279,8 +286,15 @@ class Scanner
             if ($this->isExcluded($relative)) {
                 continue;
             }
-            $stat = @lstat($absolute);
-            if ($stat === false || is_link($absolute)) {
+            if (is_link($absolute) || !file_exists($absolute)) {
+                continue;
+            }
+            try {
+                $stat = lstat($absolute);
+            } catch (\Throwable $e) {
+                $stat = false;
+            }
+            if ($stat === false) {
                 continue;
             }
             $mode = (int)$stat['mode'] & 0170000;
@@ -343,7 +357,14 @@ class Scanner
         array $result
     ): void {
         $now = gmdate('Y-m-d H:i:s');
-        $sha = (string)@hash_file('sha256', $absolute);
+        $sha = '';
+        if (is_readable($absolute)) {
+            try {
+                $sha = (string)hash_file('sha256', $absolute);
+            } catch (\Throwable $e) {
+                $sha = '';
+            }
+        }
         $data = [
             'path' => substr($relative, 0, 1024),
             'reason' => $result['reason'],

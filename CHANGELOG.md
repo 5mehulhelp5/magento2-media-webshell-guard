@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1 - 2026-12-18
+- Removed the `@` error suppression from file calls in the scanner, the image check and the quarantine. Each call now checks the file first and handles a failure in code, so a file that cannot be read or renamed is skipped or reported the same way as before. This clears the Magento coding standard check used by the Adobe Commerce Marketplace review.
+- No change to what is scanned, flagged, emailed or quarantined.
+
 ## 1.0.0 - 2026-12-12
 - First release.
 - Cron scan every 15 minutes of `pub/media`, `pub/static`, `var/import`, `var/import_history`, `var/importexport` and `var/import_export` (configurable), with a time budget per run (default 50 seconds). The scan continues where it stopped on the next run.

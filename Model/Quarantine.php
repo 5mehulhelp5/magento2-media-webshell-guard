@@ -73,12 +73,21 @@ class Quarantine
         if (file_exists($target)) {
             return $this->fail('A file with the quarantine name already exists. Try again in a second.');
         }
-        if (!@rename($absolute, $target)) {
+        try {
+            $renamed = rename($absolute, $target);
+        } catch (\Throwable $e) {
+            $renamed = false;
+        }
+        if (!$renamed) {
             return $this->fail(
                 'Could not rename the file. The web server user probably does not own it. Rename it from the shell instead.'
             );
         }
-        $chmodOk = @chmod($target, 0000);
+        try {
+            $chmodOk = chmod($target, 0000);
+        } catch (\Throwable $e) {
+            $chmodOk = false;
+        }
 
         $this->findingResource->updateRow($findingId, [
             'status' => FindingResource::STATUS_QUARANTINED,

@@ -151,7 +151,7 @@ class FileInspector
      */
     private function searchContent(string $absolutePath, int $maxBytes): ?array
     {
-        $handle = @fopen($absolutePath, 'rb');
+        $handle = $this->openForRead($absolutePath);
         if ($handle === false) {
             return null;
         }
@@ -181,13 +181,28 @@ class FileInspector
 
     private function readHead(string $absolutePath, int $bytes): ?string
     {
-        $handle = @fopen($absolutePath, 'rb');
+        $handle = $this->openForRead($absolutePath);
         if ($handle === false) {
             return null;
         }
         $content = fread($handle, $bytes);
         fclose($handle);
         return $content === false ? null : $content;
+    }
+
+    /**
+     * @return resource|false
+     */
+    private function openForRead(string $absolutePath)
+    {
+        if (!is_readable($absolutePath)) {
+            return false;
+        }
+        try {
+            return fopen($absolutePath, 'rb');
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 
     private function clip(string $value, int $length): string
